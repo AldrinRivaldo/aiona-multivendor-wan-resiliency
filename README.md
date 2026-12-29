@@ -2,7 +2,7 @@
 
 **Aldrin Rivaldo Kumakauw** · GNS3 · MikroTik CHR · FRRouting · Docker · Python
 
-How long does connectivity take to recover when a WAN link stops forwarding but still appears up? Across ten trials, the Jakarta router reached the Bandung loopback through the transit router after every primary path failure. Mean estimated interruption was **34.40 s with silent packet loss** and **1.16 s with Suspend Link**.
+Jakarta regained connectivity to the Bandung loopback through TRANSIT-R01 in all ten GNS3 trials. The mean estimated interruption was **1.16 seconds** when GNS3 suspended the link and **34.40 seconds** when the link stayed up but dropped every packet.
 
 ![Estimated interruption across ten trials](analysis/failover.png)
 
@@ -29,7 +29,7 @@ All WAN interfaces use point-to-point OSPFv2 in area 0. Each router advertises i
 
 During failover, traceroute from 10.255.0.1 reached 10.255.0.2 through 10.254.0.6. After clearing the last fault, both Jakarta neighbors reached Full. The route to 10.255.0.2/32 again used 10.254.0.2 on ether3. A new traceroute reached Bandung in one hop with six replies out of six.
 
-### Why a WAN address could still fail
+### Loopback reachability and the failed WAN subnet
 
 In a separate silent-failure check, TRANSIT-R01 had two equal-cost next hops for 10.254.0.0/30 at metric 30. Changing the source changed the selected path to the same Bandung WAN address.
 
@@ -43,11 +43,11 @@ Jakarta still considered the failed /30 directly connected. Its ARP entry for 10
 
 ## Configuration scope
 
-The three text files are transcriptions of console screenshots. Review them in an isolated lab before use. Import and restart testing of these copies remains unverified.
+The configuration files transcribe console captures from the tested routers. The trial results describe the running lab. Import and restart behavior of the transcriptions remains untested.
 
-- RouterOS 7.25.3 uses four original Ethernet ports, renamed ether1–ether4 to ether2–ether5. The script renames the highest port first to avoid collisions on a fresh four-port CHR. It assumes an existing lo interface, no conflicting configuration and no existing ether5. The loopback prefix is explicit. The timestamp, system ID and inactive DHCP client referencing *2 were omitted. Do not reapply the script to the running router.
-- FRRouting 10.6.2_git files contain the displayed running configurations. Each container needs its own persistent /etc/frr directory, zebra and ospfd enabled, and IPv4 forwarding enabled for transit. The archive excludes container images, daemon files and VM state.
+- **RouterOS 7.25.3** · The script targets a fresh four-port CHR with an existing `lo` interface and no `ether5`. It renames ports in descending order to avoid collisions. Reapplying it to an active router can disrupt interface assignments.
+- **FRRouting 10.6.2_git** · Each router uses a separate persistent `/etc/frr` directory with `zebra`, `ospfd` and IPv4 forwarding enabled.
 
-## Test Evidence
+## Trial evidence
 
-[View all failover trials and failback verification](evidence/failover/README.md)
+[Ten failover trials and restoration of the primary path](evidence/failover/README.md)
